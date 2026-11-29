@@ -1,9 +1,9 @@
 <tr {{ attributes }}>
-    <th>{{ food.name }}</th>
-    <td>
+    <th class="px-2 py-2 border-b border-border">{{ food.name }}</th>
+    <td class="px-2 py-2 border-b border-border whitespace-nowrap">
         Votes: {{ food.votes }}
     </td>
-    <td style="width: 250px;">
+    <td class="px-2 py-2 border-b border-border w-[250px] text-right">
         {% if hasVoted %}
             <twig:Alert variant="success">Thanks for voting!</twig:Alert>
         {% else %}

@@ -114,6 +114,32 @@
     />
 {% endblock %}
 
+{% block package_install %}
+    <twig:Package:Section id="renderers" tone="deep">
+        <twig:Package:SectionHeading centered title="Install <strong>{{ package.humanName }}</strong>." />
+        {{ include('ux_packages/_package_install.html.twig', {
+            package: package,
+        }) }}
+
+        <p class="m-0 mt-14 text-center text-lg text-body-text/80 md:mt-16">Then add the bridge for the renderer that draws your maps.</p>
+
+        <twig:Package:Bridges class="mt-8" :items="[
+            {
+                name: 'Google Maps',
+                description: 'Renders the map with the Google Maps JavaScript API, using your API key.',
+                package: 'symfony/ux-google-map',
+                url: 'https://github.com/symfony/ux/blob/3.x/src/Map/src/Bridge/Google/README.md',
+            },
+            {
+                name: 'Leaflet',
+                description: 'Renders the map with the open-source Leaflet library, on OpenStreetMap tiles by default.',
+                package: 'symfony/ux-leaflet-map',
+                url: 'https://github.com/symfony/ux/blob/3.x/src/Map/src/Bridge/Leaflet/README.md',
+            },
+        ]" />
+    </twig:Package:Section>
+{% endblock %}
+
 {% block demo_title %}UX Map{% endblock %}
 
 {% block demo_content %}

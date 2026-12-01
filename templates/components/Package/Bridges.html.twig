@@ -1,0 +1,18 @@
+{%- props
+    ## array Each entry takes a `name`, a `description`, its Composer `package` and the `url` of its documentation.
+    items
+-%}
+
+<ul {{ attributes.defaults({class: 'm-0 grid list-none gap-6 p-0 lg:grid-cols-2'}) }}>
+    {% for item in items %}
+        <li class="flex min-w-0">
+            <article class="flex min-w-0 flex-1 flex-col rounded-xl bg-body p-6">
+                <h3 class="m-0 font-title text-2xl font-bold leading-tight tracking-[-.02em]">
+                    <a href="{{ item.url }}" rel="external noopener noreferrer" class="text-body-text underline decoration-current/35 underline-offset-[.2em] hover:decoration-current">{{ item.name }}</a>
+                </h3>
+                <p class="m-0 mt-3 flex-1 leading-[1.7] text-body-text/80">{{ item.description }}</p>
+                <twig:CodeBlockInline code="composer require {{ item.package }}" language="bash" class="mt-6 [&_pre]:w-max [&_pre]:pe-7" />
+            </article>
+        </li>
+    {% endfor %}
+</ul>

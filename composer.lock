@@ -9167,12 +9167,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ux-translator.git",
-                "reference": "1063dd2d74378230d5611bc5d0d3f7c197824920"
+                "reference": "567508543db06fba3147b36b50089fd82d5f2e89"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ux-translator/zipball/1063dd2d74378230d5611bc5d0d3f7c197824920",
-                "reference": "1063dd2d74378230d5611bc5d0d3f7c197824920",
+                "url": "https://api.github.com/repos/symfony/ux-translator/zipball/567508543db06fba3147b36b50089fd82d5f2e89",
+                "reference": "567508543db06fba3147b36b50089fd82d5f2e89",
                 "shasum": ""
             },
             "require": {
@@ -9242,7 +9242,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T10:47:27+00:00"
+            "time": "2026-12-06T11:09:37+00:00"
         },
         {
             "name": "symfony/ux-turbo",

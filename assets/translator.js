@@ -1,6 +1,3 @@
-import { createTranslator } from '@symfony/ux-translator';
-import { messages, localeFallbacks } from '../var/translations/index.js';
-
 /*
  * This file is part of the Symfony UX Translator package.
  *
@@ -10,9 +7,13 @@ import { messages, localeFallbacks } from '../var/translations/index.js';
  * If you use TypeScript, you can rename this file to "translator.ts" to take advantage of types checking.
  */
 
+import { createTranslator } from '@symfony/ux-translator';
+import { messages, localeFallbacks, defaultLocale } from '../var/translations/index.js';
+
 const translator = createTranslator({
     messages,
     localeFallbacks,
+    defaultLocale,
 });
 
 export const { trans } = translator;

@@ -24,13 +24,13 @@
         },
         {
             icon: 'lucide:file-down',
-            title: 'Dumped at <strong>build time</strong>',
+            title: 'Dumped at <strong>cache warmup</strong>',
             description: 'Generated files, no runtime lookup.',
         },
         {
-            icon: 'lucide:scissors',
-            title: 'Only what you <strong>use</strong>',
-            description: 'Tree-shakeable domains keep the bundle small.',
+            icon: 'lucide:quote',
+            title: 'Keys, not <strong>constants</strong>',
+            description: 'The strings you already write in Twig and PHP.',
         },
         {
             icon: 'lucide:braces',
@@ -51,46 +51,112 @@
 {% endblock %}
 
 {% block package_highlights %}
-    {% set tr_dump %}var/translations/
+    {% set tr_dump %}php bin/console ux:translator:warm-cache
+
+var/translations/
 ├── index.js
 └── index.d.ts{% endset %}
-    {% set tr_trans %}import { trans } from '@symfony/ux-translator';
-import { HELLO } from '../translations/messages';
+    {% set tr_trans %}import { trans } from './translator.js';
 
-trans(HELLO, { name: 'Hugo' });{% endset %}
-    {% set tr_shake %}import { TASK_CREATED } from '../translations';
+trans('say_hello', { name: 'Fabien' });
+// 'Hello Fabien!'
 
-// the validators domain is never
-// imported, so it never ships{% endset %}
+trans('say_hello', { name: 'Fabien' }, 'messages', 'fr');
+// 'Bonjour Fabien !'{% endset %}
+    {% set tr_icu %}trans('finish_place',    { place: 2 });        // 'You finished 2nd!'
+trans('num_of_apples',   { apples: 0 });       // 'There are no apples'
+trans('progress',        { progress: 0.42 });  // '42% of the work is done'
+trans('value_of_object', { price: 30 });       // 'This artifact is worth €30.00'{% endset %}
+    {% set tr_types %}export declare const messages: {
+    "say_hello": Message<
+        { 'messages': { parameters: { 'name': string } } },
+        'en'|'fr'
+    >;
+};{% endset %}
+    {% set tr_filter %}ux_translator:
+    domains: ['!validators']
+    keys_patterns: ['app.*', '!app.internal.*']{% endset %}
+    {% set tr_locale %}export const { trans, setLocale } = translator;
+
+setLocale('fr');
+trans('say_hello', { name: 'Fabien' });
+// 'Bonjour Fabien !'{% endset %}
+    {% set tr_missing %}const translator = createTranslator({
+    messages,
+    throwWhenNotFound: true,
+});{% endset %}
 
     <twig:Package:Highlights
-        eyebrow="Dumped at build time"
+        eyebrow="Dumped at cache warmup"
         title="How the catalogues <strong>get there</strong>."
         intro="Nothing is fetched at runtime. A cache warmer writes your catalogues to disk, and your JavaScript imports them like any other module."
+        :columns="2"
         :items="[
             {
                 icon: 'lucide:file-down',
                 title: 'Written to <strong>disk</strong>',
-                description: 'Every domain and every locale you configured ends up in one generated module, types included.',
+                description: 'Every domain and every locale you configured ends up in one generated module, types beside it. The command refreshes them without warming the rest of the cache.',
                 code: tr_dump,
                 language: 'bash',
             },
             {
                 icon: 'lucide:languages',
-                title: 'The same <strong>trans()</strong>',
-                description: 'Placeholders, pluralisation and locale fallbacks behave the way they do in Twig.',
+                title: 'The same <strong>keys</strong>',
+                description: 'Plain strings, the ones you already write in Twig and PHP. Parameters, domain and locale come next, in that order.',
                 code: tr_trans,
                 language: 'javascript',
             },
             {
-                icon: 'lucide:scissors',
-                title: 'Only what you <strong>import</strong>',
-                description: 'Message ids are named exports, so a bundler drops the domains your code never touches.',
-                code: tr_shake,
+                icon: 'lucide:message-square-text',
+                title: 'Real <strong>ICU</strong> messages',
+                description: 'A catalogue suffixed with <code>+intl-icu</code> is parsed in the browser by the same format Symfony uses on the server. Plurals, ordinals, select, dates, numbers and currencies all resolve client-side, against the current locale.',
+                code: tr_icu,
+                language: 'javascript',
+                wide: true,
+            },
+            {
+                icon: 'lucide:braces',
+                title: 'Typed by the <strong>dump</strong>',
+                description: 'The generated <code>index.d.ts</code> declares each key with its parameters, its domains and its locales, so your editor completes them and a typo fails the build.',
+                code: tr_types,
+                language: 'typescript',
+            },
+            {
+                icon: 'lucide:filter',
+                title: 'Only the keys you <strong>ship</strong>',
+                description: 'Domains and key patterns decide what reaches the bundle. A leading <code>!</code> excludes, so the validators catalogue can stay on the server.',
+                code: tr_filter,
+                language: 'yaml',
+            },
+            {
+                icon: 'lucide:globe',
+                title: 'Follows the <strong>locale</strong>',
+                description: 'The locale comes from <code>createTranslator()</code>, else from the <code>lang</code> attribute of the page, else from the application default. Change it at any time.',
+                code: tr_locale,
+                language: 'javascript',
+            },
+            {
+                icon: 'lucide:triangle-alert',
+                title: 'Missing keys, <strong>your call</strong>',
+                description: 'A missing translation returns the key, as in PHP. Turn <code>throwWhenNotFound</code> on to get an error instead, in development or everywhere.',
+                code: tr_missing,
                 language: 'javascript',
             },
         ]"
     />
+{% endblock %}
+
+{% block package_content_heading %}
+    <twig:Package:SectionHeading
+        eyebrow="The Symfony Translator in your browser"
+        title="Add <strong>Translator</strong> to your app."
+    >
+        <p>
+            Keep writing your catalogues where you always did. A cache warmer dumps them to
+            <code>var/translations/</code>, and <code>assets/translator.js</code> turns them into a translator.
+            Every file that needs a translation imports <code>trans()</code> from there.
+        </p>
+    </twig:Package:SectionHeading>
 {% endblock %}
 
 {% block code_block_left %}
@@ -98,7 +164,7 @@ trans(HELLO, { name: 'Hugo' });{% endset %}
 {% endblock %}
 
 {% block code_block_right %}
-    <twig:CodeBlock filename="translations/messages+intl-icu.fr.yaml" height="300px"/>
+    <twig:CodeBlock filename="assets/translator.js#L10-L19" height="300px"/>
 {% endblock %}
 
 {% block demo_title %}UX Translator{% endblock %}

@@ -1,2 +1,6 @@
 ux_toolkit:
-    preview: true
+    preview:
+        importmap_aliases:
+            flowbite-4:
+                flowbite: flowbite-4
+                flowbite/dist/flowbite.min.css: flowbite-4/dist/flowbite.css

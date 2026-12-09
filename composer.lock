@@ -9050,12 +9050,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ux-toolkit.git",
-                "reference": "6c9eea2314c2fa7ce1e90268fb68d37c85389dd3"
+                "reference": "9075d7d619b783c820b4182c3d3cdff6ab10d747"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ux-toolkit/zipball/6c9eea2314c2fa7ce1e90268fb68d37c85389dd3",
-                "reference": "6c9eea2314c2fa7ce1e90268fb68d37c85389dd3",
+                "url": "https://api.github.com/repos/symfony/ux-toolkit/zipball/9075d7d619b783c820b4182c3d3cdff6ab10d747",
+                "reference": "9075d7d619b783c820b4182c3d3cdff6ab10d747",
                 "shasum": ""
             },
             "require": {
@@ -9159,7 +9159,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-26T13:50:59+00:00"
+            "time": "2026-12-09T21:35:46+00:00"
         },
         {
             "name": "symfony/ux-translator",

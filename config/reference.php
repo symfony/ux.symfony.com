@@ -1325,6 +1325,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     preview?: bool|array{ // Wires the preview assets of kits into AssetMapper, Tailwind and the importmap.
  *         enabled?: bool|Param, // Default: false
  *         kits?: list<scalar|Param|null>,
+ *         importmap_aliases?: array<string, array<string, scalar|Param|null>>,
  *     },
  * }
  * @psalm-type TalesFromADevTwigExtraTailwindConfig = array{

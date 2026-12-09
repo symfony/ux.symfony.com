@@ -70,7 +70,7 @@ class SmokeTest extends KernelTestCase
 
         self::assertSame('Or start from a whole UI kit.', $page->crawler()->filter('#homepage-ui-kits-title')->text());
         self::assertSame(
-            ['Shadcn UI', 'Common', 'Bootstrap', 'Flowbite v4'],
+            ['Shadcn UI', 'Common', 'Bootstrap', 'Flowbite v5'],
             $page->crawler()->filter('[aria-labelledby="homepage-ui-kits-title"] h3 a[href*="/toolkit/kits/"]')->each(static fn ($node): string => $node->text()),
         );
         self::assertSame(1, $page->crawler()->filter('[aria-labelledby="homepage-ui-kits-title"] a[href="/kits"]')->count());

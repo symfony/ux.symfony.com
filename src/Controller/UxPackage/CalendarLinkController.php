@@ -39,7 +39,7 @@ class CalendarLinkController extends AbstractController
         $victoryDay = new CalendarEvent(
             title: 'Victory in Europe Day',
             start: new \DateTimeImmutable('2025-05-08', $timezone),
-            end: new \DateTimeImmutable('2025-05-09', $timezone),
+            end: new \DateTimeImmutable('2025-05-08', $timezone),
             description: 'Public holiday in France marking the end of World War II in Europe (1945).',
             allDay: true,
             recurrence: CalendarRecurrence::yearly(),

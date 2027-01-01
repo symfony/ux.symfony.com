@@ -1,0 +1,27 @@
+<nav class="border-b md:overflow-y-auto md:border-r md:border-b-0" aria-label="Conversations">
+    <ul class="m-0 grid list-none grid-cols-3 gap-1 p-2 md:grid-cols-1">
+        {% for person in me.contacts %}
+            <li>
+                <a
+                    class="group relative grid items-center rounded-md bg-body p-2 text-center text-body-text no-underline hover:bg-subtle aria-[current]:bg-surface md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-3 md:text-left"
+                    href="{{ path('app_demo_turbo_private_chat', {me: me.value, contact: person.value}) }}"
+                    rel="nofollow"
+                    {{ person is same as(contact) ? 'aria-current="page"' }}
+                >
+                    <span class="relative justify-self-center text-3xl md:row-span-2">
+                        <span aria-hidden="true">{{ person.emoji }}</span>
+                        <span class="absolute right-0 bottom-0 online-{{ person.value }}">
+                            {{- chat.isOnline(person) ? include('demos/turbo/private_chat/_online.html.twig') -}}
+                        </span>
+                    </span>
+                    <strong class="col-start-1 row-start-2 truncate font-semibold md:col-start-2 md:row-start-1">{{ person.name }}</strong>
+                    <span class="contents" id="summary-{{ person.value }}">
+                        {{ include('demos/turbo/private_chat/_summary.html.twig', {conversation: chat.conversation(me, person)}) }}
+                    </span>
+                    {# Covers the last message, or the name on a phone #}
+                    <span class="contents bg-inherit text-sm text-muted *:col-start-1 *:row-start-2 *:bg-inherit md:*:col-start-2 typing-{{ person.value }}"></span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>

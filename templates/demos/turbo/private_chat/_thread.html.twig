@@ -1,0 +1,63 @@
+{% set thread = chat.messages(me, contact) %}
+{% set missed = thread|find(message => message.author is same as(contact) and message.readAt is null) %}
+<div
+    class="flex min-h-0 min-w-0 flex-col"
+    data-controller="chat"
+    data-action="
+        visibilitychange@document->chat#read
+        visibilitychange@document->chat#groupByTime
+        turbo:before-stream-render@document->chat#receive
+    "
+    data-chat-online-url-value="{{ path('app_demo_turbo_private_chat_online', {me: me.value}) }}"
+    data-chat-typing-url-value="{{ path('app_demo_turbo_private_chat_typing', {me: me.value, contact: contact.value}) }}"
+>
+    <p class="m-0 flex items-center gap-2 border-b px-4 py-3">
+        <span class="text-2xl" aria-hidden="true">{{ contact.emoji }}</span>
+        <strong>{{ contact.name }}</strong>
+        <span class="online-{{ contact.value }}">
+            {{- chat.isOnline(contact) ? include('demos/turbo/private_chat/_online.html.twig') -}}
+        </span>
+        <span class="text-sm text-muted typing-{{ contact.value }}"></span>
+    </p>
+
+    <div
+        class="relative flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain"
+        data-chat-target="messages"
+        role="log"
+        aria-label="Messages with {{ contact.name }}"
+        tabindex="0"
+    >
+        <ol class="m-0 flex list-none flex-col gap-1 p-4" id="thread-{{ contact.value }}">
+            <li class="hidden self-center text-muted only:block">Say hello to {{ contact.name }}!</li>
+            {% set previous = null %}
+            {% for message in thread %}
+                {% if message is same as(missed) %}
+                    <li
+                        class="flex items-center gap-3 py-2 text-sm text-muted before:h-px before:flex-1 before:bg-current/25 after:h-px after:flex-1 after:bg-current/25"
+                        data-chat-target="divider"
+                    >New messages</li>
+                {% endif %}
+                {{ include('demos/turbo/private_chat/_time.html.twig', {hidden: previous and message.sentAt < previous.sentAt|date_modify('+15 minutes')}) }}
+                {{ include('demos/turbo/private_chat/_message.html.twig') }}
+                {% set previous = message %}
+            {% endfor %}
+        </ol>
+    </div>
+
+    {{ form_start(form, {attr: {
+        class: 'border-t p-3',
+        'data-action': 'turbo:submit-start->chat#send turbo:submit-end->chat#sent',
+    }}) }}
+        <div class="flex items-end gap-2">
+            <twig:Form:Label for="{{ field_id(form.text) }}" class="sr-only">Message to {{ contact.name }}</twig:Form:Label>
+            {{ form_widget(form.text, {attr: {
+                class: 'field-sizing-content max-h-32 resize-none',
+                placeholder: 'Message to ' ~ contact.name,
+                'data-chat-target': 'text',
+                'data-action': 'chat#type keydown.enter->chat#enter',
+            }}) }}
+            <twig:Button type="submit">Send</twig:Button>
+        </div>
+        <div id="errors" role="alert">{{ form_errors(form.text) }}</div>
+    {{ form_end(form) }}
+</div>

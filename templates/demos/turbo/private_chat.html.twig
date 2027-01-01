@@ -1,0 +1,179 @@
+{% extends 'demos/turbo_demo.html.twig' %}
+
+{% block meta %}
+    {{ parent() }}
+    {# The Back button must show the latest messages, not the page as you left it #}
+    {{ turbo_exempts_page_from_cache() }}
+{% endblock %}
+
+{% block demo_container %}
+    {# "subscribe" lets one browser play several people, each in a tab.
+       In your app, leave it out. #}
+    <twig:Turbo:Stream:From
+        private
+        :topics="[chat.topic(me)]"
+        :subscribe="chat.topics"
+    />
+
+    <twig:Turbo:Frame
+        id="chat"
+        class="mx-auto mb-16 block max-w-[1100px] px-4 sm:px-6"
+        data-turbo-action="advance"
+        data-turbo-prefetch="false"
+    >
+        <div class="mb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <p class="m-0">You are {{ me.emoji }} <strong>{{ me.name }}</strong>. To answer as {{ contact.name }}, use another browser or a new tab:</p>
+            <div
+                class="group flex gap-2"
+                data-controller="clipboarder"
+                data-clipboarder-source-value="{{ url('app_demo_turbo_private_chat_join', {chat: chat.id, me: contact.value, contact: me.value}) }}"
+                data-clipboarder-animation-class-value="link-copied"
+                data-clipboarder-animation-duration-value="1500"
+            >
+                <twig:Button size="sm" data-clipboarder-target="button" data-action="clipboarder#copy">
+                    <twig:ux:icon name="copy" />
+                    <span class="group-[.link-copied]:hidden">Copy the link</span>
+                    <span class="hidden group-[.link-copied]:inline">Link copied</span>
+                </twig:Button>
+                <twig:Button size="sm" href="{{ path('app_demo_turbo_private_chat', {me: contact.value, contact: me.value}) }}" target="_blank" rel="nofollow">Open a tab</twig:Button>
+            </div>
+        </div>
+
+        <twig:Browser class="w-full" frameClass="h-[34rem]" :url="null">
+            <twig:block name="chrome_title">
+                <h2 class="m-0 text-center font-sans text-sm font-normal text-white">{{ me.name }}’s screen</h2>
+            </twig:block>
+
+            <div class="grid h-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[17rem_minmax(0,1fr)] md:grid-rows-1">
+                {{ include('demos/turbo/private_chat/_contacts.html.twig') }}
+                {{ include('demos/turbo/private_chat/_thread.html.twig') }}
+            </div>
+        </twig:Browser>
+
+        <p class="mt-3 mb-0 text-center text-sm text-muted">This chat is deleted after one hour without a message.</p>
+    </twig:Turbo:Frame>
+
+    <section class="py-12">
+        <div class="mx-auto flex max-w-[1200px] flex-col px-4 sm:px-6">
+            <twig:Code:CodeWithExplanationRow
+                filename="templates/demos/turbo/private_chat.html.twig"
+                lineStart="10"
+                lineEnd="16"
+                reversed
+                codeCols="7"
+                :copyButton="false"
+            >
+## Give each person a private channel
+
+With `private`, Symfony signs a cookie that lists the topics of this visitor. The
+hub checks it before it delivers a private message.
+
+Each topic contains a random id, so every visitor has their own conversations.
+The link brings another browser into yours. In your app, the logged-in user
+replaces this link.
+            </twig:Code:CodeWithExplanationRow>
+
+            <twig:Code:CodeWithExplanationRow
+                filename="src/Controller/Demo/PrivateChatDemoController.php"
+                lineStart="148"
+                lineEnd="168"
+                codeCols="7"
+                :copyButton="false"
+            >
+## Send each reader their own version
+
+Your messages are on the right, and the other ones on the left: each channel
+gets its own HTML. You are a reader too: this is how your other tabs stay up to
+date.
+
+The answer to the form also contains your message. You see it at once, even if
+Mercure is down.
+            </twig:Code:CodeWithExplanationRow>
+
+            <twig:Code:CodeWithExplanationRow
+                filename="templates/demos/turbo/private_chat/message.stream.html.twig"
+                lineStart="1"
+                lineEnd="13"
+                reversed
+                codeCols="7"
+                :copyButton="false"
+            >
+## Count what you missed
+
+One message, two places: the open conversation, and the list of contacts. If
+another conversation is open, Turbo ignores the first stream, and the second one
+updates the badge.
+
+The browser says what you have read, but only when the tab is visible. Next
+time, the conversation opens on the first message that you missed.
+            </twig:Code:CodeWithExplanationRow>
+
+            <twig:Code:CodeWithExplanationRow
+                filename="templates/demos/turbo/private_chat/_message.html.twig"
+                lineStart="13"
+                lineEnd="30"
+                codeCols="7"
+                :copyButton="false"
+            >
+## Fix a typo in place
+
+Each message is a Turbo Frame. The pencil is a normal link: its page contains
+the same frame, with a form inside. Turbo only replaces this message.
+
+New messages still arrive while you edit. Once saved, Mercure replaces the
+message for the other person.
+            </twig:Code:CodeWithExplanationRow>
+
+            <twig:Code:CodeWithExplanationRow
+                filename="templates/demos/turbo/private_chat/typing.stream.html.twig"
+                lineStart="1"
+                lineEnd="4"
+                reversed
+                codeCols="7"
+                :copyButton="false"
+            >
+## Show who is there
+
+One stream updates two places, the list of contacts and the open conversation:
+its target is a CSS class. The text hides itself after three seconds, with CSS
+alone.
+
+The "online" dot works the same way. Each open page says "I am here" every 30
+seconds, and the dot lasts 70 seconds: nobody has to say goodbye. None of this is
+written in the database.
+            </twig:Code:CodeWithExplanationRow>
+
+            <twig:Code:CodeWithExplanationRow
+                filename="assets/controllers/chat-controller.js"
+                lineStart="92"
+                lineEnd="120"
+                codeCols="7"
+                :copyButton="false"
+            >
+## Write without losing anything
+
+Enter sends, Shift+Enter starts a new line, and the field grows with the text. It
+is empty at once: you can start the next message while this one leaves.
+
+If the message cannot leave, or if it is not valid, its text comes back: nobody
+likes to write the same thing twice.
+            </twig:Code:CodeWithExplanationRow>
+
+            <twig:Code:CodeWithExplanationRow
+                filename="assets/controllers/chat-controller.js"
+                lineStart="52"
+                lineEnd="64"
+                reversed
+                codeCols="7"
+                :copyButton="false"
+            >
+## Group the messages by time
+
+Each message comes with its exact time. The browser turns it into "yesterday,
+16:47", and only shows it when the day changes, or after a break of 15 minutes.
+The server cannot do it: it does not know your time zone, and the other person
+may live in another one.
+            </twig:Code:CodeWithExplanationRow>
+        </div>
+    </section>
+{% endblock %}

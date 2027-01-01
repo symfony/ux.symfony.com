@@ -1,5 +1,9 @@
 framework:
     rate_limiter:
+        private_chat:
+            policy: sliding_window
+            limit: 60
+            interval: '1 minute'
         upload_demo:
             policy: sliding_window
             limit: 20

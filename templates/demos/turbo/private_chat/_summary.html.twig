@@ -1,0 +1,9 @@
+{% set last = conversation.lastMessage %}
+<span class="hidden truncate text-sm md:col-start-2 md:row-start-2 md:block {{ conversation.unread ? 'font-semibold' : 'text-muted group-aria-[current]:text-body-text' }}">
+    {{- last ? (last.author is same as(conversation.contact) ? '' : 'You: ') ~ last.text|slice(0, 80) : 'No messages yet' -}}
+</span>
+{% if conversation.unread %}
+    <span class="absolute top-1 left-1/2 ml-3 min-w-6 rounded-full bg-purple px-2 text-center text-sm text-white group-aria-[current]:hidden md:static md:col-start-3 md:row-span-2 md:row-start-1 md:ml-0">
+        {{- conversation.unread }}<span class="sr-only"> unread</span>
+    </span>
+{% endif %}

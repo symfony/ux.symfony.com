@@ -1,0 +1,4 @@
+turbo:
+    mercure:
+        # Tests and previews are not on the domain of the hub: the page works there, without live updates
+        ignore_cookie_domain_errors: true

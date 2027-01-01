@@ -165,16 +165,16 @@ class SmokeTest extends KernelTestCase
         }
     }
 
-    #[TestWith(['Turbo Infinite Scroll - 1/2', '/demos/turbo/infinite-scroll', '/demos/turbo/infinite-scroll-2', '/demos/live-component/infinite-scroll'])]
-    #[TestWith(['Turbo Infinite Scroll - 2/2', '/demos/turbo/infinite-scroll-2', '/demos/turbo/infinite-scroll', '/demos/live-component/infinite-scroll-2'])]
-    public function testTurboScrollLinksToItsRelatedDemos(string $title, string $url, string $otherPart, string $liveDemo): void
+    #[TestWith(['Turbo Infinite Scroll - 1/2', '/demos/turbo/infinite-scroll', '/demos/turbo/infinite-scroll-2', '/demos/live-component/infinite-scroll', 2])]
+    #[TestWith(['Turbo Infinite Scroll - 2/2', '/demos/turbo/infinite-scroll-2', '/demos/turbo/infinite-scroll', '/demos/live-component/infinite-scroll-2', 3])]
+    public function testTurboScrollLinksToItsRelatedDemos(string $title, string $url, string $otherPart, string $liveDemo, int $expectedCards): void
     {
         $this->browser()
             ->visit($url)
             ->assertSuccessful()
             ->assertSeeIn('h1', $title)
             ->assertElementCount(\sprintf('.demo-introduction a[href="%s"]', $liveDemo), 1)
-            ->assertElementCount('aside[aria-label="Related demos"] .Card', 2)
+            ->assertElementCount('aside[aria-label="Related demos"] .Card', $expectedCards)
             ->assertElementCount(\sprintf('aside[aria-label="Related demos"] .Card a[href="%s"]', $otherPart), 1)
             ->assertElementCount(\sprintf('aside[aria-label="Related demos"] .Card a[href="%s"]', $liveDemo), 1)
         ;

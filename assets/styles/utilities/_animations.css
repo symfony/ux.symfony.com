@@ -48,3 +48,10 @@
         translate: 12% 230%;
     }
 }
+
+/* Shows an element for the duration of the animation, then hides it */
+@keyframes expire {
+    to {
+        visibility: hidden;
+    }
+}

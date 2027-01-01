@@ -1,0 +1,14 @@
+{{ form_start(editForm, {attr: {class: 'w-full'}}) }}
+    <twig:Form:Label for="{{ field_id(editForm.text) }}" class="sr-only">Edit your message</twig:Form:Label>
+    {{ form_widget(editForm.text, {attr: {
+        class: 'field-sizing-content max-h-40',
+        autofocus: true,
+        'data-chat-target': 'edit',
+        'data-action': 'keydown.enter->chat#enter keydown.esc->chat#cancel',
+    }}) }}
+    {{ form_errors(editForm.text) }}
+    <div class="mt-2 flex justify-end gap-2">
+        <twig:Button size="sm" variant="link" href="{{ path('app_demo_turbo_private_chat', {me: me.value, contact: contact.value}) }}">Cancel</twig:Button>
+        <twig:Button size="sm" type="submit">Save</twig:Button>
+    </div>
+{{ form_end(editForm) }}

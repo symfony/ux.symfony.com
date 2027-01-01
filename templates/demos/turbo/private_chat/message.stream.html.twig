@@ -1,0 +1,13 @@
+{# Only has an effect if this conversation is open #}
+<twig:Turbo:Stream:Append target="#thread-{{ contact.value }}">
+    {{ include('demos/turbo/private_chat/_time.html.twig') }}
+    {{ include('demos/turbo/private_chat/_message.html.twig') }}
+</twig:Turbo:Stream:Append>
+
+{# In the list of contacts #}
+{{ include('demos/turbo/private_chat/summary.stream.html.twig') }}
+
+{% if message.author is same as(contact) %}
+    {# The message is here: its author is no longer typing #}
+    <twig:Turbo:Stream:Update target=".typing-{{ contact.value }}" />
+{% endif %}

@@ -1,0 +1,8 @@
+{% if message %}
+    {# Mercure sends it too, for your other tabs: the page ignores the second one #}
+    {{ include('demos/turbo/private_chat/message.stream.html.twig') }}
+{% endif %}
+
+<twig:Turbo:Stream:Update target="#errors">
+    {{ form_errors(form.text) }}
+</twig:Turbo:Stream:Update>

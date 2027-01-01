@@ -1,0 +1,31 @@
+{% set mine = message.author is same as(me) %}
+<li
+    id="message-{{ message.id }}"
+    class="max-w-[85%] has-[form]:w-full {{ mine ? 'mine self-end [.theirs+[hidden]+&]:mt-3' : 'theirs self-start [.mine+[hidden]+&]:mt-3' }}"
+    {% if not mine and message.readAt is null %}
+        data-chat-target="unread"
+        data-read-url="{{ path('app_demo_turbo_private_chat_read', {me: me.value, contact: contact.value, last: message.id}) }}"
+    {% endif %}
+>
+    {# On screen, the side says who wrote the message #}
+    <span class="sr-only">{{ mine ? 'You' : contact.name }}:</span>
+
+    <twig:Turbo:Frame id="bubble-{{ message.id }}" class="flex items-center {{ mine ? 'flex-row-reverse' }}">
+        {% if message is same as(editing ?? null) %}
+            {{ include('demos/turbo/private_chat/_edit.html.twig') }}
+        {% else %}
+            <div class="rounded-2xl px-3 py-2 wrap-anywhere {{ mine ? 'bg-purple text-white' : 'bg-surface' }}">
+                <span class="whitespace-pre-line" dir="auto">{{ message.text }}</span>
+                {% if message.edited %}<small class="opacity-75">edited</small>{% endif %}
+            </div>
+            {% if mine %}
+                <a
+                    class="p-2 text-muted hover:text-body-text"
+                    href="{{ path('app_demo_turbo_private_chat_edit', {me: me.value, contact: contact.value, id: message.id}) }}"
+                    rel="nofollow"
+                    aria-label="Edit “{{ message.text|slice(0, 40) }}”"
+                ><twig:ux:icon name="pencil" /></a>
+            {% endif %}
+        {% endif %}
+    </twig:Turbo:Frame>
+</li>

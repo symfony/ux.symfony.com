@@ -16,6 +16,7 @@ use App\Entity\Chat;
 use App\Entity\Food;
 use App\Entity\Invoice;
 use App\Entity\InvoiceItem;
+use App\Entity\PrivateMessage;
 use App\Entity\Product;
 use App\Entity\TodoItem;
 use App\Entity\TodoList;
@@ -45,6 +46,7 @@ class LoadDataCommand extends Command
         $this->clearEntity(Invoice::class, $io);
         $this->growFood($io);
         $this->manufactureProducts($io);
+        $this->forgetOldConversations($io);
 
         return Command::SUCCESS;
     }
@@ -120,6 +122,18 @@ class LoadDataCommand extends Command
         $io->writeln('');
 
         $this->entityManager->flush();
+    }
+
+    private function forgetOldConversations(SymfonyStyle $io): void
+    {
+        $io->writeln('Clearing the private chats without a new message for one hour');
+        $this->entityManager
+            ->createQuery(\sprintf(
+                'DELETE FROM %1$s message WHERE message.chat NOT IN (SELECT recent.chat FROM %1$s recent WHERE recent.sentAt > :limit)',
+                PrivateMessage::class,
+            ))
+            ->setParameter('limit', new \DateTimeImmutable('-1 hour'))
+            ->execute();
     }
 
     private function clearEntity(string $className, SymfonyStyle $io): void

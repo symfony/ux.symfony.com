@@ -76,6 +76,18 @@ class DemoRepository
                 template: 'demos/pagination/themes.html.twig',
             ),
             new Demo(
+                'turbo',
+                'private-chat',
+                name: 'Private Chat',
+                description: 'Talk to one person in real time, and keep it between you.',
+                author: 'seb-jean',
+                publishedAt: '2027-01-01',
+                tags: ['mercure', 'stream', 'real time', 'private'],
+                longDescription: 'Two people, two browsers, one conversation. Write, fix a typo, and see who is online:
+                    [`Turbo Streams`](/turbo) and Mercure bring everything to the other person, and no other visitor
+                    can read it.',
+            ),
+            new Demo(
                 'upload',
                 'keep-files',
                 name: 'Keep Files on Errors',
